@@ -1,0 +1,17 @@
+{
+  "states": ["qcopy", "qreset", "qreset_left", "qcompare", "qaccept", "qreject"],
+  "tape_alphabet": ["0", "1", "X", "_"],
+  "blank": "_",
+  "start": "qcopy",
+  "accept": "qaccept",
+  "reject": "qreject",
+  "transitions": [
+    ["qcopy", "0", "_", "qcopy", "0", "X", "R", "R"],
+    ["qcopy", "1", "_", "qreset", "1", "_", "S", "S"],
+    ["qreset", "1", "_", "qreset_left", "1", "_", "S", "L"],
+    ["qreset_left", "1", "X", "qreset_left", "1", "X", "S", "L"],
+    ["qreset_left", "1", "_", "qcompare", "1", "_", "S", "R"],
+    ["qcompare", "1", "X", "qcompare", "1", "X", "R", "R"],
+    ["qcompare", "_", "_", "qaccept", "_", "_", "S", "S"]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "states": ["q0", "qa", "qb", "qca", "qcb", "qback", "qaccept", "qreject"],
+  "input_alphabet": ["a", "b"],
+  "tape_alphabet": ["a", "b", "X", "Y", "_"],
+  "blank": "_",
+  "start": "q0",
+  "accept": "qaccept",
+  "reject": "qreject",
+  "transitions": [
+    ["q0", "_", "qaccept", "_", "S"],
+    ["q0", "X", "q0", "X", "R"],
+    ["q0", "Y", "q0", "Y", "R"],
+    ["q0", "a", "qa", "X", "R"],
+    ["q0", "b", "qb", "X", "R"],
+    ["qa", "a", "qa", "a", "R"],
+    ["qa", "b", "qa", "b", "R"],
+    ["qa", "Y", "qa", "Y", "R"],
+    ["qa", "_", "qca", "_", "L"],
+    ["qb", "a", "qb", "a", "R"],
+    ["qb", "b", "qb", "b", "R"],
+    ["qb", "Y", "qb", "Y", "R"],
+    ["qb", "_", "qcb", "_", "L"],
+    ["qca", "a", "qback", "Y", "L"],
+    ["qca", "X", "qaccept", "X", "S"],
+    ["qback", "a", "qback", "a", "L"],
+    ["qback", "b", "qback", "b", "L"],
+    ["qback", "Y", "qback", "Y", "L"],
+    ["qback", "X", "q0", "X", "R"],
+    ["qcb", "b", "qback", "Y", "L"],
+    ["qcb", "Y", "qback", "Y", "L"],
+    ["qcb", "X", "qaccept", "X", "S"]
+  ]
+}

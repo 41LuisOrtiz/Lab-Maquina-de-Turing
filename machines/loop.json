@@ -1,0 +1,13 @@
+{
+  "states": ["qloop", "qaccept", "qreject"],
+  "input_alphabet": ["a", "b"],
+  "tape_alphabet": ["a", "b", "_"],
+  "blank": "_",
+  "start": "qloop",
+  "accept": "qaccept",
+  "reject": "qreject",
+  "transitions": [
+    ["qloop", "a", "qloop", "a", "S"],
+    ["qloop", "b", "qloop", "b", "S"]
+  ]
+}
