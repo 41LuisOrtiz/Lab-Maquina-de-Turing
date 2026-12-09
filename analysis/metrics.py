@@ -5,7 +5,7 @@ import os
 
 def count_cells(tape_or_tapes):
     if isinstance(tape_or_tapes, (list, tuple)):
-        return sum(len(set(tape.cells.values())) >= 0 and len(tape.cells) for tape in tape_or_tapes)
+        return sum(len(tape.cells) for tape in tape_or_tapes)
     return len(tape_or_tapes.cells)
 
 
@@ -46,5 +46,5 @@ def run_comparison(output_csv, n_max=100):
             writer.writerow([text, n, "M1", single.steps, len(single.tape.cells), verdict])
             multi = TwoTapeSimulator(m1p, text)
             verdict = multi.run(100000)
-            cells = sum(len(tape.cells) for tape in multi.tapes)
+            cells = count_cells(multi.tapes)
             writer.writerow([text, n, "M1'", multi.steps, cells, verdict])

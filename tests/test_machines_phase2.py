@@ -31,10 +31,6 @@ class MachinesPhase2Tests(unittest.TestCase):
         result, _ = self.run_machine("binary_inc.json", "101")
         self.assertEqual(result, "acepta")
 
-    def test_loop_is_interrupted(self):
-        result, _ = self.run_machine("loop.json", "a", max_steps=25)
-        self.assertEqual(result, "interrumpida")
-
     def test_invalid_json_is_clear(self):
         fd, path = tempfile.mkstemp(suffix=".json")
         os.close(fd)

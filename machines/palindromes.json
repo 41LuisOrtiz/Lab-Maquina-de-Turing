@@ -14,20 +14,18 @@
     ["q0", "b", "qb", "X", "R"],
     ["qa", "a", "qa", "a", "R"],
     ["qa", "b", "qa", "b", "R"],
-    ["qa", "Y", "qa", "Y", "R"],
+    ["qa", "Y", "qca", "Y", "L"],
     ["qa", "_", "qca", "_", "L"],
     ["qb", "a", "qb", "a", "R"],
     ["qb", "b", "qb", "b", "R"],
-    ["qb", "Y", "qb", "Y", "R"],
+    ["qb", "Y", "qcb", "Y", "L"],
     ["qb", "_", "qcb", "_", "L"],
     ["qca", "a", "qback", "Y", "L"],
     ["qca", "X", "qaccept", "X", "S"],
     ["qback", "a", "qback", "a", "L"],
     ["qback", "b", "qback", "b", "L"],
-    ["qback", "Y", "qback", "Y", "L"],
     ["qback", "X", "q0", "X", "R"],
     ["qcb", "b", "qback", "Y", "L"],
-    ["qcb", "Y", "qback", "Y", "L"],
     ["qcb", "X", "qaccept", "X", "S"]
   ]
 }

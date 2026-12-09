@@ -34,10 +34,10 @@ class FullCasesTests(unittest.TestCase):
                 result, _ = self.run_standard(name, text)
                 self.assertEqual(result, expected)
 
-    def test_loop_interrupted(self):
-        machine = load_machine(os.path.join(MACHINES, "loop.json"))
-        simulator = Simulator(machine, "a")
-        result = simulator.run(25)
+    def test_max_steps_interrupted(self):
+        machine = load_machine(os.path.join(MACHINES, "anbn.json"))
+        simulator = Simulator(machine, "0011")
+        result = simulator.run(3)
         self.assertEqual(result, "interrumpida")
 
     def test_two_tape_accepts_in_linear_steps(self):

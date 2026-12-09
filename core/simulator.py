@@ -37,7 +37,6 @@ class Simulator:
         transition = self.machine.get_transition(self.state, self.tape.read())
         if transition is None:
             self.result = "rechaza"
-            self._record()
             return self.result
 
         self.tape.write(transition.write)

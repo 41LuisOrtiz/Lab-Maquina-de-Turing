@@ -6,35 +6,48 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from core.machine import load_machine
-from core.simulator import Simulator
+from core.multitape import create_simulator_from_json
+
+
+def resolve_machine_path(machine_path):
+    """Resuelve nombres cortos relativos a la carpeta machines/ del proyecto."""
+    cleaned = machine_path.strip()
+    if not os.path.isabs(cleaned) and os.path.dirname(cleaned) == "":
+        return os.path.join(PROJECT_ROOT, "machines", cleaned)
+    return cleaned
 
 
 def main():
     parser = argparse.ArgumentParser(description="Laboratorio de maquinas de Turing")
     parser.add_argument("machine", nargs="?", help="Nombre o ruta del archivo JSON")
-    parser.add_argument("input", nargs="?", default="", help="Cadena de entrada")
+    parser.add_argument("input", nargs="?", default=None, help="Cadena de entrada")
     parser.add_argument("--max-steps", type=int, default=10000)
     parser.add_argument("--trace", action="store_true", help="Mostrar la traza")
     args = parser.parse_args()
 
-    machine_path = args.machine
-    if machine_path and not os.path.isabs(machine_path) and os.path.dirname(machine_path) == "":
-        machine_path = os.path.join("machines", machine_path)
-    if not machine_path:
-        machine_path = input("Archivo de maquina (.json): ").strip()
-    text = args.input if args.input != "" else input("Cadena de entrada: ")
+    raw_machine = args.machine
+    if not raw_machine:
+        raw_machine = input("Archivo de maquina (.json): ")
+    machine_path = resolve_machine_path(raw_machine)
+    text = args.input if args.input is not None else input("Cadena de entrada: ")
 
-    machine = load_machine(machine_path)
-    simulator = Simulator(machine, text)
+    simulator = create_simulator_from_json(machine_path, text)
+
     result = simulator.run(args.max_steps)
     if args.trace:
         for configuration in simulator.trace:
-            print(
-                "Paso {step}: estado={state}, cinta={tape}, cabeza={head_position}".format(
-                    **configuration
+            if "tapes" in configuration:
+                print(
+                    "Paso {step}: estado={state}, cintas={tapes}, cabezas={head_positions}".format(
+                        **configuration
+                    )
                 )
-            )
+            else:
+                print(
+                    "Paso {step}: estado={state}, cinta={tape}, cabeza={head_position}".format(
+                        **configuration
+                    )
+                )
     print("Resultado:", result)
     print("Pasos:", simulator.steps)
 

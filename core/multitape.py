@@ -2,6 +2,8 @@ import json
 
 from dataclasses import dataclass
 
+from .machine import load_machine
+from .simulator import Simulator
 from .tape import Tape
 
 
@@ -64,7 +66,6 @@ class TwoTapeSimulator:
             transition = self.machine.get_transition(self.state, reads)
             if transition is None:
                 self.result = "rechaza"
-                self._record()
             else:
                 for tape, symbol in zip(self.tapes, transition.writes):
                     tape.write(symbol)
@@ -80,6 +81,11 @@ class TwoTapeSimulator:
         return self.result
 
     def run(self, max_steps=10000):
+        if self.result is None and self.state in self.machine.accept_states:
+            self.result = "acepta"
+        elif self.result is None and self.state in self.machine.reject_states:
+            self.result = "rechaza"
+
         while self.result is None:
             if self.steps >= max_steps:
                 self.result = "interrumpida"
@@ -95,19 +101,50 @@ def load_two_tape_machine(path):
     missing = required.difference(data)
     if missing:
         raise ValueError("Faltan campos en el JSON: %s" % ", ".join(sorted(missing)))
+
+    states = set(data["states"])
+    tape_alphabet = set(data["tape_alphabet"])
+    blank = data["blank"]
+    if blank not in tape_alphabet:
+        raise ValueError("El simbolo blanco debe estar en tape_alphabet")
+    if data["start"] not in states:
+        raise ValueError("El estado inicial no existe")
+
+    accept = set(data["accept"]) if isinstance(data["accept"], list) else {data["accept"]}
+    reject = set(data["reject"]) if isinstance(data["reject"], list) else {data["reject"]}
+    if not accept or not accept.issubset(states):
+        raise ValueError("Los estados de aceptacion no existen")
+    if not reject or not reject.issubset(states):
+        raise ValueError("Los estados de rechazo no existen")
+
     transitions = []
-    for raw in data["transitions"]:
-        if len(raw) != 8:
+    for index, raw in enumerate(data["transitions"]):
+        if not isinstance(raw, list) or len(raw) != 8:
             raise ValueError("Una transicion de 2 cintas debe tener 8 elementos")
         state, read1, read2, next_state, write1, write2, move1, move2 = raw
+        if state not in states or next_state not in states:
+            raise ValueError("Transicion %d usa un estado inexistente" % index)
+        if any(sym not in tape_alphabet for sym in (read1, read2, write1, write2)):
+            raise ValueError("Transicion %d usa un simbolo inexistente" % index)
         if move1 not in {"L", "R", "S"} or move2 not in {"L", "R", "S"}:
             raise ValueError("Movimiento invalido en transicion de 2 cintas")
         transitions.append(MultiTapeTransition(
             state, (read1, read2), next_state, (write1, write2), (move1, move2)
         ))
-    accept = set(data["accept"]) if isinstance(data["accept"], list) else {data["accept"]}
-    reject = set(data["reject"]) if isinstance(data["reject"], list) else {data["reject"]}
     return TwoTapeMachine(
-        data["states"], data["tape_alphabet"], data["blank"], data["start"],
+        states, tape_alphabet, blank, data["start"],
         accept, reject, transitions
     )
+
+
+def create_simulator_from_json(path, input_string=""):
+    """Carga un archivo JSON de 1 o 2 cintas y devuelve el simulador correspondiente."""
+    with open(path, "r", encoding="utf-8") as file:
+        data = json.load(file)
+    transitions = data.get("transitions") or []
+    is_two_tape = "input_alphabet" not in data or (
+        isinstance(transitions, list) and len(transitions) > 0 and isinstance(transitions[0], list) and len(transitions[0]) == 8
+    )
+    if is_two_tape:
+        return TwoTapeSimulator(load_two_tape_machine(path), input_string)
+    return Simulator(load_machine(path), input_string)
